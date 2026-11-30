@@ -37,3 +37,12 @@ entries:
   score_hint: 1.0
   status: acked
   refs: []
+- id: 2026-11-30T02-29-06Z-score-refresh
+  ts: "2026-11-30T02:29:06Z"
+  plane: design-brain
+  kind: score_refresh
+  source: schedule
+  signal: ds brain eval pass
+  score_hint: 1.0
+  status: acked
+  refs: []
