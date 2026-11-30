@@ -1,0 +1,16 @@
+brain/eval/scorecard.json
+  h_1ef368c051bbc1 2,11-12,18
+brain/signals/signals.yaml
+  h_1ef368c051bbc1 40-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ca18a59cb25a2ee9369d7853c17383d16eeb652",
+  "prompts": {},
+  "humans": {
+    "h_1ef368c051bbc1": {
+      "author": "chefgroep <chefadmin@chefgroep.online>"
+    }
+  }
+}
