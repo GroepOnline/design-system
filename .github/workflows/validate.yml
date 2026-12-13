@@ -34,5 +34,7 @@ jobs:
         name: "runtime package contract + npm pack dry-run"
       - run: python3 scripts/build-release-bundle.py && python3 scripts/smoke-runtime-bundle.py
         name: "packed runtime consumer smoke"
+      - name: Brain freshness regression tests
+        run: python3 -m unittest discover -s tests -p 'test_brain*.py'
       - run: python3 ds brain gate
         name: "ds brain gate (signals + scorecard)"
