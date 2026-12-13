@@ -1,5 +1,5 @@
 {
-  "ts": "2026-11-30T02:29:06Z",
+  "ts": "2026-12-13T22:29:01Z",
   "pass": true,
   "plane": "design-brain",
   "metrics": {
@@ -9,14 +9,13 @@
     "open_critical_signals": 0,
     "open_signals": 0,
     "days_since_score_refresh": 0.0,
-    "days_since_taste_log": 80.1,
+    "days_since_taste_log": 93.94,
     "open_candidate_rules": 21,
-    "agent_taste_check": "skipped"
+    "agent_taste_check": "ok"
   },
   "failures": [],
   "warnings": [
-    "days_since_taste_log=80.1 > warn 30.0",
-    "open_candidate_rules=21 > warn 20",
-    "agent_taste_check=skipped (kater-dev-tools not available)"
+    "days_since_taste_log=93.9 > warn 30.0",
+    "open_candidate_rules=21 > warn 20"
   ]
 }
