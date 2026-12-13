@@ -3064,22 +3064,48 @@ def parse_iso_ts(ts):
         return None
 
 def days_since_score_refresh(entries):
+    now = datetime.now(UTC)
     latest = None
-    for e in entries:
-        if e.get("kind") != "score_refresh":
+    for entry in entries:
+        if entry.get("kind") != "score_refresh":
             continue
-        dt = parse_iso_ts(e.get("ts"))
-        if dt and (latest is None or dt > latest):
+        dt = parse_iso_ts(entry.get("ts"))
+        if dt is None:
+            continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+        if dt <= now and (latest is None or dt > latest):
             latest = dt
-    if latest is None and os.path.exists(BRAIN_SCORECARD):
-        latest = datetime.fromtimestamp(os.path.getmtime(BRAIN_SCORECARD), tz=UTC)
-        # scorecard mtime alone does not count as refresh signal; only warn path uses None
-        return None
-    if latest is None:
-        return None
-    if latest.tzinfo is None:
-        latest = latest.replace(tzinfo=UTC)
-    return (datetime.now(UTC) - latest).total_seconds() / 86400.0
+    return None if latest is None else (now - latest).total_seconds() / 86400.0
+
+
+def write_brain_gate_summary(card):
+    """Report the strict gate result without updating any review evidence."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    # Use the gate's decisions. The scorecard rounds the age for display.
+    status = "current"
+    if any(item.startswith("days_since_score_refresh") for item in card["failures"]):
+        status = "overdue"
+    elif any(item.startswith("days_since_score_refresh") for item in card["warnings"]):
+        status = "review due"
+        print("::warning::Brain review due. See the run summary for the manual review steps.")
+    days = card["metrics"]["days_since_score_refresh"]
+    age = "No valid signal" if days is None else f"{days:g} days"
+    with open(path, "a", encoding="utf-8") as out:
+        print("### Design brain review\n", file=out)
+        print("| Check | Result |\n| --- | --- |", file=out)
+        print(f"| Strict gate | {'passed' if card['pass'] else 'failed'} |", file=out)
+        print(f"| Review status | {status} |", file=out)
+        print(f"| Time since review | {age} |", file=out)
+        print(f"| Total findings | {len(card['failures'])} failures, {len(card['warnings'])} warnings |", file=out)
+        if status != "current":
+            print("\nReview the graph, signals and component catalog. Run `./ds brain check` and `./ds check`.", file=out)
+            print("After review, run `./ds brain eval --write-refresh-signal`, then "
+                  "`./ds brain eval --enforce-freshness` and `./ds brain gate --enforce-freshness`.", file=out)
+            print("Submit the updated signals and scorecard together for review.", file=out)
+
 
 def taste_log_stats():
     """Return (days_since_last_entry, open_candidate_rules)."""
@@ -3364,6 +3390,8 @@ def cmd_brain(args):
     elif args[0] == "gate":
         enforce = "--enforce-freshness" in args
         card = brain_eval(enforce_freshness=enforce, write_refresh=False, write_score=False)
+        if enforce:
+            write_brain_gate_summary(card)
         print(json.dumps(card, indent=2, ensure_ascii=False))
         if not card["pass"]:
             for f in card["failures"]:
