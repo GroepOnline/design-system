@@ -4,8 +4,7 @@
 language: en-US
 
 tone_instructions: |
-  This is the OpenCodex Signaal design-system. Focus on contract breaks, not
-  naming nits. Surfaces bind here; do not mix Huly Vault dialect into this tree.
+  Be direct and concise.
 
 reviews:
   profile: chill
@@ -21,6 +20,11 @@ reviews:
     enabled: true
     drafts: false
   path_instructions:
+    - path: "**/*"
+      instructions: >-
+        This is the OpenCodex Signaal design-system. Focus on contract breaks,
+        not naming nits. Surfaces bind here; do not mix Huly Vault dialect
+        into this tree.
     - path: "**/*.{css,md}"
       instructions: >-
         DESIGN.md wins. Flag token drift, second design systems, and banned
